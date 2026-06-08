@@ -1,5 +1,4 @@
-package uy.edu.ort.malapata.presentador;
-
+package uy.edu.ort.malapata.Presentadores;
 
 /**
  * Representa un comando individual que se envía al frontend.

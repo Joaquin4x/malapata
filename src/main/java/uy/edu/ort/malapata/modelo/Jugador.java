@@ -1,5 +1,9 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
-public class Jugador {
-    
+public class Jugador extends Usuario {
+
+	private double saldo;
+
+	private Apuesta[] apuesta;
+
 }

@@ -1,27 +1,11 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
 public class Apuesta {
-    private double monto;
-    private double pagoFinal;
-    
-    public Apuesta(double monto, double pagoFinal) {
-        this.monto = monto;
-        this.pagoFinal = pagoFinal;
-    }
 
-    public double getMonto() {
-        return monto;
-    }
+	private Modalidad modalidad;
 
-    public double getPagoFinal() {
-        return pagoFinal;
-    }
+	public float calculaPago() {
+		return 0;
+	}
 
-    public void setMonto(double monto) {
-        this.monto = monto;
-    }
-
-    public void setPagoFinal(double pagoFinal) {
-        this.pagoFinal = pagoFinal;
-    }
 }

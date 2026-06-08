@@ -1,18 +1,7 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
 public class Caballo {
-    private String nombre;
 
-    public Caballo(String nombre) {
-        this.nombre = nombre;
-    }
+	private String nombre;
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-    
 }

@@ -1,29 +1,12 @@
-package uy.edu.ort.malapata.modelo;
-
+package uy.edu.ort.malapata.Modelo;
 public class Participacion {
-    
-    private int numero;
-    private double dividendo;
 
-    public Participacion(int numero, double dividendo) {
-        this.numero = numero;
-        this.dividendo = dividendo;
-    }
+	private float dividendo;
 
-    public int getNumero() {
-        return numero;
-    }
+	private float totalApostado;
 
-    public double getDividendo() {
-        return dividendo;
-    }
+	private Caballo caballo;
 
-    public void setNumero(int numero) {
-        this.numero = numero;
-    }
-
-    public void setDividendo(double dividendo) {
-        this.dividendo = dividendo;
-    }
+	private Apuesta[] apuesta;
 
 }

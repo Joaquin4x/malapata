@@ -1,5 +1,5 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
-public class Administrador {
-    
+public class Administrador extends Usuario {
+
 }

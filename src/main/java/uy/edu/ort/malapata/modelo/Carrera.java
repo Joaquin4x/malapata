@@ -1,27 +1,37 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
 public class Carrera {
-    private int numero;
-    private String nombre;
-    
-    public Carrera(int numero, String nombre) {
-        this.numero = numero;
-        this.nombre = nombre;
-    }
 
-    public int getNumero() {
-        return numero;
-    }
+	private String nombre;
 
-    public String getNombre() {
-        return nombre;
-    }
+	private int numero;
 
-    public void setNumero(int numero) {
-        this.numero = numero;
-    }
+	private EstadosCarrera estado;
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+	private Jornada jornada;
+
+	private Participacion ganador;
+
+	private Participacion[] participacion;
+
+	private EstadosCarrera estadosCarrera;
+
+	private Apuesta apuesta;
+
+	public void abrir() {
+
+	}
+
+	public void cerrar() {
+
+	}
+
+	public void finalizar() {
+
+	}
+
+	public float calcularDividendos() {
+		return 0;
+	}
+
 }

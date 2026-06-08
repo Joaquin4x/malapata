@@ -1,20 +1,24 @@
-package uy.edu.ort.malapata.modelo;
+package uy.edu.ort.malapata.Modelo;
 
-import java.sql.Date;
+import java.time.LocalDate;
+import java.util.Date;
 
 public class Jornada {
-    private Date fecha;
 
-    public Jornada(Date fecha) {
-        this.fecha = fecha;
+	private LocalDate fecha;
+
+	private Carrera carrera;
+
+	public Jornada(LocalDate fecha2) {
+        //TODO Auto-generated constructor stub
     }
 
-    public Date getFecha() {
-        return fecha;
+    public void agregarCarrera(Carrera carrera) {
+
+	}
+
+    public LocalDate getFecha() {
+        return this.fecha;
     }
 
-    public void setFecha(Date fecha) {
-        this.fecha = fecha;
-    }
-    
 }
