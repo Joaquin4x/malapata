@@ -6,4 +6,7 @@ public class Jugador extends Usuario {
 
 	private Apuesta[] apuesta;
 
+	public Jugador(String username, String pass, String nombreCompleto) {
+		super(username, pass, nombreCompleto);
+	}
 }

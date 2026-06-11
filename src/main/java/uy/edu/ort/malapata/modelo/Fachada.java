@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 
+import uy.edu.ort.malapata.dto.DtoCarreraListado;
 import uy.edu.ort.malapata.excepciones.JornadaException;
 import uy.edu.ort.malapata.excepciones.UsuarioInvalidoException;
 
@@ -30,12 +31,32 @@ public class Fachada {
 		return sistemaUsuario.login(username, password);
 	}
 
-	public void crearCarrera(Date fechaJornada, String nombreCarrera, ArrayList<String> nombreCaballos) {
-
+	public ArrayList<Jornada> getJornadas() {
+		return sistemaApuestas.obtenerJornadas();
 	}
+
+	public void crearCarrera(LocalDate fechaJornada, String nombreCarrera, ArrayList<String> nombreCaballos) throws JornadaException {
+		sistemaApuestas.crearCarrera(fechaJornada, nombreCarrera, nombreCaballos);
+	}
+
+
+	// Métodos para agregar usuarios (administradores y jugadores)
+	public void agregar(Administrador admin) {
+		sistemaUsuario.agregar(admin);
+	}
+
+	public void agregar(Jugador jugador) {
+		sistemaUsuario.agregar(jugador);
+	}
+
+	// JORNADAS
 
 	public void altaJornada(LocalDate fecha) throws JornadaException {
 		sistemaApuestas.altaJornada(fecha);
+	}
+
+    public ArrayList<DtoCarreraListado> obtenerCarreras(LocalDate fecha) {
+		return sistemaApuestas.obtenerCarreras(fecha);
 	}
 
 }

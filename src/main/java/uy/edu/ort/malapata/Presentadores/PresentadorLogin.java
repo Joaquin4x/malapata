@@ -22,7 +22,7 @@ public class PresentadorLogin {
 		this.fachada = fachada;
 	}
 
-	@PostMapping("/")
+	@PostMapping
 	public Commands login(HttpSession session, @RequestParam String nombreUsuario, @RequestParam String password)
 			throws UsuarioInvalidoException {
 		Usuario usuario = fachada.login(nombreUsuario, password);

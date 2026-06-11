@@ -7,6 +7,14 @@ public class Participacion {
 
 	private Caballo caballo;
 
+	public Caballo getCaballo() {
+		return caballo;
+	}
+
 	private Apuesta[] apuesta;
+
+	public Participacion(Caballo caballo) {
+		this.caballo = caballo;
+	}
 
 }

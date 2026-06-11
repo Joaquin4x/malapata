@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Malapata</title>
+    <link rel="stylesheet" href="malapata.css">
+</head>
+<body class="centrado">
+
+    <div class="login-wrapper">
+        <div class="login-card">
+
+            <h1 class="login-titulo">Malapata</h1>
+
+            <form id="frmLogin">
+
+                <div class="campo">
+                    <label>Usuario</label>
+                    <input
+                        type="text"
+                        id="nombreUsuario"
+                        name="nombreUsuario"
+                        required>
+                </div>
+
+                <div class="campo">
+                    <label>Contraseña</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required>
+                </div>
+
+                <button type="submit" class="btn-menu">
+                    Ingresar
+                </button>
+
+            </form>
+
+            <div id="mensajeError"></div>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("frmLogin")
+            .addEventListener("submit", async function(e){
+
+            e.preventDefault();
+
+            const datos = new URLSearchParams();
+            datos.append(
+                "nombreUsuario",
+                document.getElementById("nombreUsuario").value
+            );
+
+            datos.append(
+                "password",
+                document.getElementById("password").value
+            );
+
+            const respuesta = await fetch("/Login",{
+                method:"POST",
+                body:datos
+            });
+
+            const resultado = await respuesta.json();
+            window.location.href =
+            resultado.commands[0].parametro;
+        });
+    </script>
+
+</body>
+</html>

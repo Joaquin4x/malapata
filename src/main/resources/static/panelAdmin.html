@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Malapata - Panel Administrador</title>
+    <link rel="stylesheet" href="malapata.css" />
+  </head>
+  <body>
+    <div class="contenedor">
+      <h1 class="titulo-panel">🏇 Panel de Administración</h1>
+
+      <div class="tarjeta">
+        <h2>Bienvenido Administrador</h2>
+        <p>Desde este panel podrá gestionar jornadas y carreras.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Gestión de Jornadas</h2>
+
+        <form id="frmAltaJornada">
+          <div class="campo">
+            <label>Fecha de la jornada</label>
+            <input type="date" id="fecha" required />
+          </div>
+
+          <button type="submit" class="btn-menu">Registrar Jornada</button>
+        </form>
+
+        <div id="resultadoJornada"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Jornadas Registradas</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaJornadas"></tbody>
+        </table>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Gestión de Carreras</h2>
+
+        <button class="btn-menu btn-menu-admin">Crear Carrera</button>
+      </div>
+    </div>
+
+    <script>
+      function gestionarJornada(fecha) {
+        alert("Jornada seleccionada: " + fecha);
+
+        console.log("Gestionando jornada:", fecha);
+      }
+      async function cargarJornadas() {
+        try {
+          const respuesta = await fetch("/admin/jornadas");
+
+          const jornadas = await respuesta.json();
+
+          let html = "";
+
+          if (jornadas.length === 0) {
+            html = `
+                        <tr>
+                            <td colspan="2">
+                                No hay jornadas registradas
+                            </td>
+                        </tr>
+                    `;
+          } else {
+            jornadas.forEach((jornada) => {
+              html += `
+        <tr>
+            <td>${jornada.fecha}</td>
+            <td>
+                <button
+                    class="btn-tabla"
+                    onclick="gestionarJornada('${jornada.fecha}')">
+                    Gestionar
+                </button>
+            </td>
+        </tr>
+    `;
+            });
+          }
+
+          document.getElementById("tablaJornadas").innerHTML = html;
+        } catch (error) {
+          console.error("Error cargando jornadas:", error);
+        }
+      }
+
+      document
+        .getElementById("frmAltaJornada")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const fecha = document.getElementById("fecha").value;
+
+          try {
+            const respuesta = await fetch("/admin/altaJornada?fecha=" + fecha, {
+              method: "POST",
+            });
+
+            if (respuesta.ok) {
+              document.getElementById("resultadoJornada").innerHTML =
+                "✅ Jornada registrada correctamente";
+
+              document.getElementById("fecha").value = "";
+
+              await cargarJornadas();
+            } else {
+              document.getElementById("resultadoJornada").innerHTML =
+                "❌ Error al registrar la jornada";
+            }
+          } catch (error) {
+            document.getElementById("resultadoJornada").innerHTML =
+              "❌ Error de conexión";
+
+            console.error(error);
+          }
+        });
+
+      // Cargar jornadas al abrir la página
+      cargarJornadas();
+    </script>
+  </body>
+</html>

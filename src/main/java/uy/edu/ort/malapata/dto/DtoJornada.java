@@ -8,4 +8,12 @@ public class DtoJornada {
 
 	private int cantidadCarreras;
 
+	public DtoJornada(LocalDate fecha){
+		this.fecha = fecha;
+	}
+
+	public LocalDate getFecha() {
+		return fecha;
+	}
+
 }
