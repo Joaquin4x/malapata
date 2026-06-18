@@ -12,7 +12,7 @@ public class DtoCarreraApuesta {
 
 	private int numero;
 
-	private EstadosCarrera estado;
+	private String estado;
 
 	private List<DtoCaballoCarrera> caballo;
 

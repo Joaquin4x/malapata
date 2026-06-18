@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 
+import uy.edu.ort.malapata.dto.DtoAdminDashboard;
+import uy.edu.ort.malapata.dto.DtoCarreraDetalle;
 import uy.edu.ort.malapata.dto.DtoCarreraListado;
+import uy.edu.ort.malapata.excepciones.CarreraException;
 import uy.edu.ort.malapata.excepciones.JornadaException;
 import uy.edu.ort.malapata.excepciones.UsuarioInvalidoException;
 
@@ -59,4 +62,27 @@ public class Fachada {
 		return sistemaApuestas.obtenerCarreras(fecha);
 	}
 
+	// CARRERAS
+
+	public void abrirCarrera(int idCarrera) throws CarreraException {
+		sistemaApuestas.abrirCarrera(idCarrera);
+	}
+
+	public DtoAdminDashboard obtenerDashboard(LocalDate fecha) throws JornadaException {
+		return sistemaApuestas.obtenerDashboard(fecha);
+	}
+
+    public DtoCarreraDetalle obtenerCarrera(int id) throws CarreraException{
+		return sistemaApuestas.obtenerCarrera(id);
+	}
+
+    public void cerrarCarrera(int idCarrera) throws CarreraException{
+		sistemaApuestas.cerrarCarrera(idCarrera);
+	}
+
+    public void finalizarCarrera(int idCarrera, int numeroCaballo) throws CarreraException{
+		sistemaApuestas.finalizarCarrera(idCarrera, numeroCaballo);
+	}
+
+	
 }

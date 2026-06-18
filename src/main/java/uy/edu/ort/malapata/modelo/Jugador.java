@@ -9,4 +9,8 @@ public class Jugador extends Usuario {
 	public Jugador(String username, String pass, String nombreCompleto) {
 		super(username, pass, nombreCompleto);
 	}
+
+    public void acreditarSaldo(float premio) {
+		saldo += premio;
+	}
 }

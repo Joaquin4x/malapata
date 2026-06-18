@@ -23,11 +23,21 @@ public class Jornada {
     }
 
     public void agregarCarrera(Carrera carrera) {
+        carrera.setNumero(this.carreras.size() + 1);
         this.carreras.add(carrera);
     }
 
     public LocalDate getFecha() {
         return this.fecha;
     }
+
+    public float getTotalApostado(){
+        float total = 0;
+        for(Carrera c: carreras){
+            total += c.getTotalApostado();
+        }
+        return total;
+    }
+
 
 }

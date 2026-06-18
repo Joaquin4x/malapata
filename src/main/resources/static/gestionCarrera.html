@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestionar Carrera - Malapata</title>
+
+<link rel="stylesheet" href="malapata.css">
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1 class="titulo-panel">
+    🏇 Gestión de Carrera
+</h1>
+
+<div class="tarjeta">
+
+    <h2 id="tituloCarrera">
+        Cargando carrera...
+    </h2>
+
+    <p>
+        <strong>Estado:</strong>
+        <span id="estadoCarrera"></span>
+    </p>
+
+    <p>
+        <strong>Total Apostado:</strong>
+        $
+        <span id="totalApostado"></span>
+    </p>
+
+    <br>
+
+    <div id="accionesCarrera"></div>
+
+</div>
+
+<div class="tarjeta">
+
+    <h2>Participantes</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>Caballo</th>
+                <th>Dividendo</th>
+                <th>Total Apostado</th>
+                <th>Cantidad Apuestas</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaParticipaciones">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="tarjeta">
+
+    <button
+        class="btn-menu"
+        onclick="volverDashboard()">
+
+        ← Volver al Dashboard
+
+    </button>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import CommandDispatcher from "/CommandDispatcher.js";
+console.log(CommandDispatcher);
+
+let idCarrera = null;
+let carreraActual = null;
+const view =
+    CommandDispatcher.registerView(
+        "GestionCarrera"
+    );
+
+view.handler(
+    "mostrarCarrera",
+    mostrarCarrera
+);
+
+view.handler(
+    "mostrarMensaje",
+    mostrarMensaje
+);
+
+window.onload = function(){
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+    idCarrera =
+        params.get("id");
+
+    console.log(
+        "ID carrera:",
+        idCarrera
+    );
+
+    CommandDispatcher.startView(
+        view
+    );
+
+    cargarCarrera();
+};
+
+function cargarCarrera(){
+
+    CommandDispatcher.submit(
+        "/admin/carrera",
+        {
+            id: idCarrera
+        }
+    );
+}
+
+function mostrarMensaje(mensaje){
+
+
+    cargarCarrera();
+}
+function mostrarCarrera(dto){
+
+    carreraActual = dto;
+
+    console.log(
+        "DTO recibido:",
+        dto
+    );
+
+    document.getElementById(
+        "tituloCarrera"
+    ).innerHTML =
+        `Carrera #${dto.numero} - ${dto.nombre}`;
+
+    document.getElementById(
+        "estadoCarrera"
+    ).innerHTML =
+        dto.estado;
+
+    document.getElementById(
+        "totalApostado"
+    ).innerHTML =
+        dto.totalApostado;
+
+    cargarParticipaciones(
+        dto.participaciones
+    );
+
+    mostrarAcciones(dto);
+}
+
+function cargarParticipaciones(participaciones){
+
+    let html = "";
+
+    participaciones.forEach(p => {
+
+        html += `
+            <tr>
+                <td>${p.numeroCaballo}</td>
+                <td>${p.nombreCaballo}</td>
+                <td>${p.dividendo}</td>
+                <td>${p.totalApostado}</td>
+                <td>${p.cantidadApuestas}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById(
+        "tablaParticipaciones"
+    ).innerHTML = html;
+}
+function mostrarAcciones(dto){
+
+    let html = "";
+
+    if(dto.estado === "Definida"){
+
+        html = `
+            <button
+                class="btn-menu"
+                onclick="abrirCarrera()">
+
+                Abrir Carrera
+
+            </button>
+        `;
+    }
+
+    else if(dto.estado === "Estable"){
+
+        html = `
+            <button
+                class="btn-menu"
+                onclick="cerrarCarrera()">
+
+                Cerrar Carrera
+
+            </button>
+        `;
+    }
+
+    else if(dto.estado === "Cerrada"){
+
+        let opciones = "";
+
+        dto.participaciones.forEach(p => {
+
+            opciones += `
+                <option value="${p.numeroCaballo}">
+                    ${p.numeroCaballo} - ${p.nombreCaballo}
+                </option>
+            `;
+        });
+
+        html = `
+
+            <label>
+                Caballo ganador:
+            </label>
+
+            <br><br>
+
+            <select
+                id="caballoGanador"
+                class="input">
+
+                ${opciones}
+
+            </select>
+
+            <br><br>
+
+            <button
+                class="btn-menu"
+                onclick="finalizarCarrera()">
+
+                Finalizar Carrera
+
+            </button>
+        `;
+    }
+
+    else if(dto.estado === "Finalizada"){
+
+        html = `
+            <h3>
+                🏆 Carrera Finalizada
+            </h3>
+        `;
+    }
+
+    document.getElementById(
+        "accionesCarrera"
+    ).innerHTML = html;
+}
+window.abrirCarrera = function(){
+
+    CommandDispatcher.submit(
+        "/admin/abrirCarrera",
+        {
+            idCarrera: idCarrera
+        }
+    );
+};
+
+window.cerrarCarrera = function(){
+
+    CommandDispatcher.submit(
+        "/admin/cerrarCarrera",
+        {
+            idCarrera: idCarrera
+        }
+    );
+};
+window.finalizarCarrera = function(){
+
+    const numeroCaballo =
+        document.getElementById(
+            "caballoGanador"
+        ).value;
+
+    CommandDispatcher.submit(
+        "/admin/finalizarCarrera",
+        {
+            idCarrera: idCarrera,
+            numeroCaballo: numeroCaballo
+        }
+    );
+};
+
+window.volverDashboard = function(){
+
+    window.location.href =
+        "panelAdmin.html";
+};
+
+window.onbeforeunload = function(){
+
+    CommandDispatcher.finishView(
+        view
+    );
+};
+
+</script>
+
+</body>
+</html>

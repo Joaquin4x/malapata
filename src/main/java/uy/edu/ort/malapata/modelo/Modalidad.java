@@ -1,15 +1,18 @@
 package uy.edu.ort.malapata.Modelo;
 
-public class Modalidad {
+public abstract class Modalidad {
 
-	private TipoContacto tipoContacto;
+	private String nombre;
 
-	public boolean esGanadora() {
-		return false;
+	public Modalidad(String nombre) {
+		this.nombre = nombre;
 	}
 
-	public float calcularCosto() {
-		return 0;
+	public String getNombre() {
+		return nombre;
 	}
+	
+	public abstract float calcularCobro(Apuesta apuesta);
+	public abstract float calculaPago(Apuesta apuesta);
 
 }

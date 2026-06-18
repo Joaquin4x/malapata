@@ -1,15 +1,24 @@
 package uy.edu.ort.malapata.Modelo;
 
-public class EstadosCarrera {
+import uy.edu.ort.malapata.excepciones.CarreraException;
 
-	private int Definidia;
+public abstract class EstadosCarrera {
 
-	private int Abierta;
+	private Carrera carrera;
+	
+	public EstadosCarrera(Carrera carrera) {
+		this.carrera = carrera;
+	}
+	public Carrera getCarrera() {
+		return carrera;
+	}
 
-	private int Estable;
 
-	private int Cerrada;
+	public abstract void  abrir() throws CarreraException;
 
-	private int Finalizada;
+	public abstract void cerrar() throws CarreraException;
 
+	public abstract void finalizar(Participacion participacion) throws CarreraException;
+
+	public abstract String getNombre();
 }

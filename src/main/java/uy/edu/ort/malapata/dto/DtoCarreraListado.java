@@ -9,7 +9,9 @@ public class DtoCarreraListado {
 		this.id = carrera.getId();
 		this.numero = carrera.getNumero();
 		this.nombre = carrera.getNombre();
-		this.estado = carrera.getEstadosCarrera();
+		this.estado = carrera.getEstado().getNombre();
+		this.cantCaballos = carrera.getParticipaciones().size();
+		this.cantApuestas = carrera.getCantidadApuestas();
 		if(carrera.getGanador() != null) {
 			this.nombreGanador = carrera.getGanador().getCaballo().getNombre();
 		}
@@ -21,9 +23,23 @@ public class DtoCarreraListado {
 
 	private String nombre;
 
-	private EstadosCarrera estado;
+	private String estado;
 
 	private String nombreGanador;
+
+	private float totalPagado;
+
+	private float totalApostado;
+
+	private int cantApuestas;
+
+	private float dividendoFinal;
+
+	private int cantCaballos;
+
+	public int getCantCaballos() {
+		return cantCaballos;
+	}
 
 	public int getId() {
 		return id;
@@ -49,11 +65,11 @@ public class DtoCarreraListado {
 		this.nombre = nombre;
 	}
 
-	public EstadosCarrera getEstado() {
+	public String getEstado() {
 		return estado;
 	}
 
-	public void setEstado(EstadosCarrera estado) {
+	public void setEstado(String estado) {
 		this.estado = estado;
 	}
 
@@ -63,6 +79,22 @@ public class DtoCarreraListado {
 
 	public void setNombreGanador(String nombreGanador) {
 		this.nombreGanador = nombreGanador;
+	}
+
+	public float getTotalPagado() {
+		return totalPagado;
+	}
+
+	public float getTotalApostado() {
+		return totalApostado;
+	}
+
+	public int getCantApuestas() {
+		return cantApuestas;
+	}
+
+	public float getDividendoFinal() {
+		return dividendoFinal;
 	}
 
 }

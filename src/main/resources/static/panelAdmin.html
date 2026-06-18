@@ -1,134 +1,225 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Malapata - Panel Administrador</title>
-    <link rel="stylesheet" href="malapata.css" />
-  </head>
-  <body>
-    <div class="contenedor">
-      <h1 class="titulo-panel">🏇 Panel de Administración</h1>
+<head>
+  <meta charset="UTF-8" />
 
-      <div class="tarjeta">
-        <h2>Bienvenido Administrador</h2>
-        <p>Desde este panel podrá gestionar jornadas y carreras.</p>
-      </div>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-      <div class="tarjeta">
-        <h2>Gestión de Jornadas</h2>
+  <title>Malapata - Tablero de Control</title>
 
-        <form id="frmAltaJornada">
-          <div class="campo">
-            <label>Fecha de la jornada</label>
-            <input type="date" id="fecha" required />
-          </div>
+  <link rel="stylesheet" href="malapata.css" />
+</head>
+<body>
+  
+  <div class="contenedor">
+    <h1 class="titulo-panel">🏇 Tablero de Control del Administrador  <button class="btn-salir" onclick="salir()">Cerrar Sesión</button></h1>
+  
 
-          <button type="submit" class="btn-menu">Registrar Jornada</button>
-        </form>
+    <div class="tarjeta">
+      <h2>Jornada</h2>
 
-        <div id="resultadoJornada"></div>
-      </div>
-      <div class="tarjeta">
-        <h2>Jornadas Registradas</h2>
+      <select id="selectJornada"></select>
+    </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Acción</th>
-            </tr>
-          </thead>
+    <div class="tarjeta">
+      <div class="dashboard-grid">
+        <div class="dashboard-item">
+          <h3>Total Apostado</h3>
+          <span id="totalApostado">0</span>
+        </div>
 
-          <tbody id="tablaJornadas"></tbody>
-        </table>
-      </div>
+        <div class="dashboard-item">
+          <h3>Total Pagado</h3>
+          <span id="totalPagado">0</span>
+        </div>
 
-      <div class="tarjeta">
-        <h2>Gestión de Carreras</h2>
+        <div class="dashboard-item">
+          <h3>Comisiones</h3>
+          <span id="comisiones">0</span>
+        </div>
 
-        <button class="btn-menu btn-menu-admin">Crear Carrera</button>
+        <div class="dashboard-item">
+          <h3>Balance</h3>
+          <span id="balance">0</span>
+        </div>
+
+        <div class="dashboard-item">
+          <h3>Carreras Totales</h3>
+          <span id="carrerasTotales">0</span>
+        </div>
+
+        <div class="dashboard-item">
+          <h3>Finalizadas</h3>
+          <span id="carrerasFinalizadas">0</span>
+        </div>
+
+        <div class="dashboard-item">
+          <h3>Faltan Correr</h3>
+          <span id="carrerasPendientes">0</span>
+        </div>
       </div>
     </div>
 
-    <script>
-      function gestionarJornada(fecha) {
-        alert("Jornada seleccionada: " + fecha);
+    <div class="tarjeta">
+      <h2>🏆 Carreras Finalizadas</h2>
 
-        console.log("Gestionando jornada:", fecha);
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Caballos</th>
+            <th>Total Apostado</th>
+            <th>Total Pagado</th>
+            <th>Ganador</th>
+            <th>Dividendo Final</th>
+          </tr>
+        </thead>
+
+        <tbody id="tablaFinalizadas"></tbody>
+      </table>
+    </div>
+
+    <div class="tarjeta">
+      <h2>⏳ Próximas Carreras</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Estado</th>
+            <th>Caballos</th>
+            <th>Total Apostado</th>
+            <th>Apuestas</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+
+        <tbody id="tablaProximas"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    async function salir() {
+      await fetch("/logout", {
+        method: "POST",
+      });
+
+      window.location.href = "login.html";
+    }
+    async function cargarJornadas() {
+      const respuesta = await fetch("/admin/jornadas");
+
+      const jornadas = await respuesta.json();
+
+      let html = "";
+
+      jornadas.forEach((j) => {
+        html += `
+            <option value="${j.fecha}">
+                ${j.fecha}
+            </option>
+        `;
+      });
+
+      document.getElementById("selectJornada").innerHTML = html;
+
+      if (jornadas.length > 0) {
+        cargarDashboard(jornadas[0].fecha);
       }
-      async function cargarJornadas() {
-        try {
-          const respuesta = await fetch("/admin/jornadas");
+    }
 
-          const jornadas = await respuesta.json();
+    async function cargarDashboard(fecha) {
+      const respuesta = await fetch("/admin/dashboard?fecha=" + fecha);
 
-          let html = "";
+      const dashboard = await respuesta.json();
 
-          if (jornadas.length === 0) {
-            html = `
-                        <tr>
-                            <td colspan="2">
-                                No hay jornadas registradas
-                            </td>
-                        </tr>
-                    `;
-          } else {
-            jornadas.forEach((jornada) => {
-              html += `
-        <tr>
-            <td>${jornada.fecha}</td>
-            <td>
-                <button
-                    class="btn-tabla"
-                    onclick="gestionarJornada('${jornada.fecha}')">
-                    Gestionar
-                </button>
-            </td>
-        </tr>
-    `;
-            });
-          }
+      document.getElementById("totalApostado").innerHTML =
+        dashboard.totalApostado;
 
-          document.getElementById("tablaJornadas").innerHTML = html;
-        } catch (error) {
-          console.error("Error cargando jornadas:", error);
-        }
-      }
+      document.getElementById("totalPagado").innerHTML = dashboard.totalPagado;
 
-      document
-        .getElementById("frmAltaJornada")
-        .addEventListener("submit", async function (e) {
-          e.preventDefault();
+      document.getElementById("comisiones").innerHTML = dashboard.comisiones;
 
-          const fecha = document.getElementById("fecha").value;
+      document.getElementById("balance").innerHTML = dashboard.balance;
 
-          try {
-            const respuesta = await fetch("/admin/altaJornada?fecha=" + fecha, {
-              method: "POST",
-            });
+      document.getElementById("carrerasTotales").innerHTML =
+        dashboard.carrerasTotales;
 
-            if (respuesta.ok) {
-              document.getElementById("resultadoJornada").innerHTML =
-                "✅ Jornada registrada correctamente";
+      document.getElementById("carrerasFinalizadas").innerHTML =
+        dashboard.carrerasFinalizadas;
 
-              document.getElementById("fecha").value = "";
+      document.getElementById("carrerasPendientes").innerHTML =
+        dashboard.carrerasPendientes;
 
-              await cargarJornadas();
-            } else {
-              document.getElementById("resultadoJornada").innerHTML =
-                "❌ Error al registrar la jornada";
-            }
-          } catch (error) {
-            document.getElementById("resultadoJornada").innerHTML =
-              "❌ Error de conexión";
+      cargarCarrerasFinalizadas(dashboard.carrerasFinalizadasDetalle);
 
-            console.error(error);
-          }
-        });
+      cargarProximasCarreras(dashboard.proximasCarreras);
+    }
 
-      // Cargar jornadas al abrir la página
-      cargarJornadas();
-    </script>
-  </body>
-</html>
+    function cargarCarrerasFinalizadas(carreras) {
+      let html = "";
+      console.log(carreras);
+      carreras.forEach((c) => {
+        html += `
+            <tr>
+                <td>${c.numero}</td>
+                <td>${c.cantCaballos}</td>
+                <td>${c.totalApostado}</td>
+                <td>${c.totalPagado}</td>
+                <td>${c.nombreGanador}</td>
+                <td>${c.dividendoFinal}</td>
+            </tr>
+        `;
+      });
+
+      document.getElementById("tablaFinalizadas").innerHTML = html;
+    }
+
+    function cargarProximasCarreras(carreras) {
+      console.log("Proximas carreras:", carreras);
+      console.log("Primera carrera:", carreras[0]);
+
+      let html = "";
+
+      carreras.forEach((c) => {
+        html += `
+            <tr>
+
+                <td>${c.numero}</td>
+
+                <td>${c.estado}</td>
+
+                <td>${c.cantCaballos}</td>
+
+                <td>${c.totalApostado}</td>
+
+                <td>${c.cantApuestas}</td>
+
+                <td>
+                    <button
+                        class="btn-tabla"
+                        onclick="gestionarCarrera(${c.id})">
+
+                        Gestionar
+
+                    </button>
+                </td>
+
+            </tr>
+        `;
+      });
+
+      document.getElementById("tablaProximas").innerHTML = html;
+    }
+
+    function gestionarCarrera(id) {
+      window.location.href = "gestionCarrera.html?id=" + id;
+    }
+
+    document
+      .getElementById("selectJornada")
+      .addEventListener("change", function () {
+        cargarDashboard(this.value);
+      });
+
+    cargarJornadas();
+  </script>
+</body>

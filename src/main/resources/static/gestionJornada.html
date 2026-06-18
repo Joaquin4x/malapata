@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Jornada</title>
+    <link rel="stylesheet" href="malapata.css" />
+  </head>
+  <body>
+    <div class="contenedor">
+      <h1 class="titulo-panel">🏇 Gestión de Jornada</h1>
+
+      <div class="tarjeta">
+        <h2 id="tituloFecha"></h2>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Carreras Registradas</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaCarreras"></tbody>
+        </table>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Crear Carrera</h2>
+
+        <form id="frmCarrera">
+          <div class="campo">
+            <label>Nombre de la carrera</label>
+            <input type="text" id="nombreCarrera" required />
+          </div>
+
+          <button type="submit" class="btn-menu">Crear Carrera</button>
+        </form>
+
+        <div id="resultado"></div>
+      </div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+
+      const fecha = params.get("fecha");
+
+      document.getElementById("tituloFecha").innerHTML = "Jornada: " + fecha;
+
+      async function cargarCarreras() {
+        try {
+          const respuesta = await fetch("/admin/carreras?fecha=" + fecha);
+          const carreras = await respuesta.json();
+
+          let html = "";
+
+          if (carreras.length === null || carreras.length === 0) {
+            html = `
+                <tr>
+                    <td colspan="2">
+                        No hay carreras registradas
+                    </td>
+                </tr>
+            `;
+          } else {
+            carreras.forEach((c) => {
+              html += `
+                    <tr>
+                        <td>${c.nombre ?? "Nombre no disponible"} </td>
+                        <td>${c.estado ?? "Pendiente"}                        
+                        <button class="btn-tabla"
+                        onclick="gestionarCarrera(${c.id})">
+                            Gestionar
+                        </button></td>
+
+                    </tr>
+                `;
+            });
+          }
+
+          document.getElementById("tablaCarreras").innerHTML = html;
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      document
+        .getElementById("frmCarrera")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const nombreCarrera = document.getElementById("nombreCarrera").value;
+
+          const caballos = [document.getElementById("caballo1").value];
+
+          const params = new URLSearchParams();
+
+          params.append("fecha", fecha);
+          params.append("nombreCarrera", nombreCarrera);
+
+          caballos.forEach((c) => params.append("caballos", c));
+
+          const respuesta = await fetch("/admin/altaCarrera", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: params,
+          });
+
+          if (respuesta.ok) {
+            document.getElementById("resultado").innerHTML =
+              "✅ Carrera creada correctamente";
+
+            document.getElementById("frmCarrera").reset();
+
+            cargarCarreras();
+          } else {
+            document.getElementById("resultado").innerHTML =
+              "❌ Error al crear carrera";
+          }
+        });
+
+      cargarCarreras();
+      function gestionarCarrera(id) {
+        window.location.href = "gestionCarrera.html?id=" + id;
+      }
+    </script>
+  </body>
+</html>
