@@ -7,6 +7,8 @@ import java.util.Date;
 import uy.edu.ort.malapata.dto.DtoAdminDashboard;
 import uy.edu.ort.malapata.dto.DtoCarreraDetalle;
 import uy.edu.ort.malapata.dto.DtoCarreraListado;
+import uy.edu.ort.malapata.dto.DtoJugadorDashboard;
+import uy.edu.ort.malapata.dto.DtoPanelJugador;
 import uy.edu.ort.malapata.excepciones.CarreraException;
 import uy.edu.ort.malapata.excepciones.JornadaException;
 import uy.edu.ort.malapata.excepciones.UsuarioInvalidoException;
@@ -38,27 +40,23 @@ public class Fachada {
 		return sistemaApuestas.obtenerJornadas();
 	}
 
-	public void crearCarrera(LocalDate fechaJornada, String nombreCarrera, ArrayList<String> nombreCaballos) throws JornadaException {
+	public void crearCarrera(LocalDate fechaJornada, String nombreCarrera, ArrayList<String> nombreCaballos)
+			throws JornadaException {
 		sistemaApuestas.crearCarrera(fechaJornada, nombreCarrera, nombreCaballos);
 	}
 
-
 	// Métodos para agregar usuarios (administradores y jugadores)
-	public void agregar(Administrador admin) {
-		sistemaUsuario.agregar(admin);
-	}
+	public void agregar(Usuario usuario) {
 
-	public void agregar(Jugador jugador) {
-		sistemaUsuario.agregar(jugador);
+		sistemaUsuario.agregar(usuario);
 	}
-
 	// JORNADAS
 
 	public void altaJornada(LocalDate fecha) throws JornadaException {
 		sistemaApuestas.altaJornada(fecha);
 	}
 
-    public ArrayList<DtoCarreraListado> obtenerCarreras(LocalDate fecha) {
+	public ArrayList<DtoCarreraListado> obtenerCarreras(LocalDate fecha) {
 		return sistemaApuestas.obtenerCarreras(fecha);
 	}
 
@@ -72,17 +70,30 @@ public class Fachada {
 		return sistemaApuestas.obtenerDashboard(fecha);
 	}
 
-    public DtoCarreraDetalle obtenerCarrera(int id) throws CarreraException{
+	public DtoCarreraDetalle obtenerCarrera(int id) throws CarreraException {
 		return sistemaApuestas.obtenerCarrera(id);
 	}
 
-    public void cerrarCarrera(int idCarrera) throws CarreraException{
+	public void cerrarCarrera(int idCarrera) throws CarreraException {
 		sistemaApuestas.cerrarCarrera(idCarrera);
 	}
 
-    public void finalizarCarrera(int idCarrera, int numeroCaballo) throws CarreraException{
+	public void finalizarCarrera(int idCarrera, int numeroCaballo) throws CarreraException {
 		sistemaApuestas.finalizarCarrera(idCarrera, numeroCaballo);
 	}
 
-	
+	public DtoJugadorDashboard loginJugador(String usuario, String password) throws UsuarioInvalidoException {
+		Jugador jugador = sistemaUsuario.loginJugador(usuario, password);
+		return new DtoJugadorDashboard(jugador.getId(), jugador.getUsername(), jugador.getSaldo());
+	}
+
+	public DtoPanelJugador obtenerDashboardJugador(int idJugador) throws UsuarioInvalidoException {
+		return sistemaUsuario.obtenerDashboardJugador(idJugador);
+	}
+
+    public Jugador buscarUsuario(String string) throws UsuarioInvalidoException{
+		return sistemaUsuario.buscarJugador(string);
+	}
+
+
 }

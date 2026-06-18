@@ -3,25 +3,47 @@ package uy.edu.ort.malapata.Presentadores;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpSession;
 import uy.edu.ort.malapata.Modelo.Fachada;
+import uy.edu.ort.malapata.Modelo.Jugador;
+import uy.edu.ort.malapata.Modelo.Usuario;
 import uy.edu.ort.malapata.dto.DtoApuestaJugador;
 import uy.edu.ort.malapata.dto.DtoCarreraApuesta;
-import uy.edu.ort.malapata.dto.DtoJugaorDashboard;
+import uy.edu.ort.malapata.dto.DtoJugadorDashboard;
 import uy.edu.ort.malapata.dto.DtoModalidad;
+import uy.edu.ort.malapata.dto.DtoPanelJugador;
+import uy.edu.ort.malapata.dto.DtoUsuario;
+import uy.edu.ort.malapata.excepciones.UsuarioInvalidoException;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping("/Jugador")
+@RequestMapping("/jugador")
 public class PresentadorJugador {
-    private Fachada fachada;
+	private Fachada fachada;
 
-    public PresentadorJugador(Fachada fachada) {
-        this.fachada = fachada;
-    }
+	public PresentadorJugador(Fachada fachada) {
+		this.fachada = fachada;
+	}
 
-	public DtoJugaorDashboard cargarDashboard() {
-		return null;
+	@PostMapping("/login")
+	public Commands login(HttpSession session, @RequestParam String usuario, @RequestParam String password)
+			throws UsuarioInvalidoException {
+				System.out.println("Login jugador: " + usuario + " / " + password);
+		DtoJugadorDashboard jugador = fachada.loginJugador(usuario, password);
+		session.setAttribute("usuario", jugador);
+		return Commands.create(new Command("loginJugadorOk",jugador));
+
+	}
+
+	@PostMapping("/dashboard")
+	public Commands dashboard(@RequestParam int idJugador) throws UsuarioInvalidoException {
+		DtoPanelJugador dto = fachada.obtenerDashboardJugador(idJugador);
+		return Commands.create(new Command("mostrarDashboardJugador",dto));
 	}
 
 	public List<DtoCarreraApuesta> obtenerCarrerasDisponibles() {

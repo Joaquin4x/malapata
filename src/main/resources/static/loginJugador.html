@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Malapata - Login Jugador
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="malapata.css">
+</head>
+
+<body>
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h1 class="login-titulo">
+            🏇 Malapata
+        </h1>
+
+        <h2 class="login-subtitulo">
+            Ingreso Jugador
+        </h2>
+
+        <label>Usuario</label>
+        <input
+            id="usuario"
+            class="login-input"
+            type="text">
+
+        <label>Contraseña</label>
+        <input
+            id="password"
+            class="login-input"
+            type="password">
+
+        <button
+            class="login-btn"
+            onclick="ingresarJugador()">
+            Ingresar
+        </button>
+
+        <p
+            id="mensajeError"
+            class="mensaje-error">
+        </p>
+
+    </div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import CommandDispatcher from "/CommandDispatcher.js";
+
+const view =
+    CommandDispatcher.registerView(
+        "LoginJugador"
+    );
+
+view.handler(
+    "loginJugadorOk",
+    loginJugadorOk
+);
+
+view.handler(
+    "mostrarMensaje",
+    mostrarMensaje
+);
+
+view.handler(
+    "redirect",
+    redirect
+);
+
+function redirect(url) {
+    window.location.href = url;
+}
+window.onload = function() {
+
+    CommandDispatcher.startView(
+        view
+    );
+};
+function loginJugadorOk(dto) {
+
+    sessionStorage.setItem(
+        "jugador",
+        JSON.stringify(dto)
+    );
+
+    window.location.href =
+        "panelJugador.html";
+}
+window.ingresarJugador = function() {
+
+    const usuario =
+        document.getElementById(
+            "usuario"
+        ).value;
+
+    const password =
+        document.getElementById(
+            "password"
+        ).value;
+
+    document.getElementById(
+        "mensajeError"
+    ).innerHTML = "";
+
+    CommandDispatcher.submit(
+        "/jugador/login",
+        {
+            usuario: usuario,
+            password: password
+        }
+    );
+};
+
+
+function mostrarMensaje(mensaje) {
+
+    document.getElementById(
+        "mensajeError"
+    ).innerHTML = mensaje;
+}
+
+window.onbeforeunload = function() {
+
+    CommandDispatcher.finishView(
+        view
+    );
+};
+
+</script>
+
+</body>
+</html>

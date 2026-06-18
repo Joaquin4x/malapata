@@ -101,6 +101,77 @@ select.input{
 .btn-salir:hover {
     background-color: #bb2d3b;
 }
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-card {
+    width: 380px;
+    background-color: #111827;
+    padding: 50px 40px;
+    border-radius: 18px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.login-titulo {
+    color: #ffc229;
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.login-subtitulo {
+    color: #ffffff;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-card label {
+    color: #e5e7eb;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.login-input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 22px;
+    border-radius: 9px;
+    border: 2px solid #334155;
+    background-color: #1f2937;
+    color: white;
+    font-size: 16px;
+}
+
+.login-input:focus {
+    outline: none;
+    border-color: #ffc229;
+}
+
+.login-btn {
+    background-color: #ffc229;
+    color: #111827;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-btn:hover {
+    background-color: #f0b000;
+}
+
+.mensaje-error {
+    color: #ff4d4d;
+    font-weight: bold;
+    margin-top: 18px;
+    text-align: center;
+}
 /* =========================
    CAMPOS
 ========================= */
@@ -494,4 +565,39 @@ table tr:hover {
     border-radius: 8px;
     margin-top: 15px;
 }
+}
+
+.carreras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.carrera-card {
+    background-color: #1f2937;
+}
+
+.barra-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-salir {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-salir:hover {
+    background-color: #b02a37;
+}
+.carreras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
 }

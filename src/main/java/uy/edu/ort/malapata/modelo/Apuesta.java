@@ -6,6 +6,10 @@ public class Apuesta {
 
     private Modalidad modalidad;
 
+    public Modalidad getModalidad() {
+        return modalidad;
+    }
+
     private Participacion participacion;
 
     private Jugador jugador;

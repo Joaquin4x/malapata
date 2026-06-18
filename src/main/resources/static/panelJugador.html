@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Malapata - Panel Jugador</title>
+    <link rel="stylesheet" href="malapata.css" />
+  </head>
+
+  <body>
+    <div class="contenedor">
+      <div class="barra-superior">
+        <h1 class="titulo-panel">🏇 MalaPATA</h1>
+
+        <button class="btn-salir" onclick="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+
+      <div class="tarjeta">
+        <h2 id="nombreJugador">Jugador</h2>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-item">
+            <h3>Saldo actual</h3>
+            <span id="saldoActual">$0</span>
+          </div>
+
+          <div class="dashboard-item">
+            <h3>Total apostado</h3>
+            <span id="totalApostado">$0</span>
+          </div>
+
+          <div class="dashboard-item">
+            <h3>Total ganado</h3>
+            <span id="totalGanado">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>🏁 Carreras disponibles para apostar</h2>
+
+        <p id="mensajeCarreras"></p>
+
+        <div id="contenedorCarreras" class="carreras-grid"></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>🎯 Tipos de apuesta disponibles</h2>
+
+        <select id="selectTipoApuesta" class="input"></select>
+      </div>
+
+      <div class="tarjeta">
+        <h2>📋 Mis apuestas</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>N° Carrera</th>
+              <th>Carrera</th>
+              <th>N° Caballo</th>
+              <th>Caballo</th>
+              <th>Monto Apostado</th>
+              <th>Tipo</th>
+              <th>Monto Cobrado</th>
+              <th>Dividendo Final</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaApuestas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script type="module">
+      import CommandDispatcher from "/CommandDispatcher.js";
+
+      let jugador = null;
+
+      const view = CommandDispatcher.registerView("PanelJugador");
+
+      view.handler("mostrarDashboardJugador", mostrarPanelJugador);
+
+      view.handler("mostrarMensaje", mostrarMensaje);
+
+      window.onload = function () {
+        jugador = JSON.parse(sessionStorage.getItem("jugador"));
+
+        if (!jugador) {
+          window.location.href = "loginJugador.html";
+          return;
+        }
+
+        CommandDispatcher.startView(view);
+
+        cargarPanelJugador();
+      };
+
+      function cargarPanelJugador() {
+        CommandDispatcher.submit("/jugador/dashboard", {
+          idJugador: jugador.id,
+        });
+      }
+      document
+        .getElementById("selectTipoApuesta")
+        .addEventListener("change", function () {
+          actualizarBotonesApuesta();
+        });
+        function actualizarBotonesApuesta() {
+
+    const tipo =
+        document.getElementById("selectTipoApuesta").value;
+
+    document
+        .querySelectorAll(".btn-apostar")
+        .forEach(btn => {
+
+            btn.innerHTML =
+                "Apostar " + tipo;
+        });
+}
+      function mostrarPanelJugador(dto) {
+        console.log("DTO panel:", dto);
+        console.log("Tipos:", dto.tipoApuesta);
+        document.getElementById("nombreJugador").innerHTML = dto.nombreCompleto;
+
+        document.getElementById("saldoActual").innerHTML =
+          "$" + dto.saldoActual;
+
+        document.getElementById("totalApostado").innerHTML =
+          "$" + dto.montoTotalApostado;
+
+        document.getElementById("totalGanado").innerHTML =
+          "$" + dto.montoTotalGanado;
+
+        cargarTiposApuesta(dto.tipoApuestas || []);
+
+        cargarCarreras(dto.carreras || []);
+
+        cargarApuestas(dto.apuestas || []);
+      }
+
+      function cargarTiposApuesta(tipos) {
+        let html = "";
+        tipos.forEach((t) => {
+          html += `
+            <option value="${t.nombre}">
+                ${t.nombre}
+            </option>
+        `;
+        });
+
+        document.getElementById("selectTipoApuesta").innerHTML = html;
+      }
+
+      function cargarCarreras(carreras) {
+        if (!carreras || carreras.length === 0) {
+          document.getElementById("mensajeCarreras").innerHTML =
+            "No hay carreras abiertas";
+
+          document.getElementById("contenedorCarreras").innerHTML = "";
+
+          return;
+        }
+
+        document.getElementById("mensajeCarreras").innerHTML = "";
+
+        let html = "";
+
+        carreras.forEach((c) => {
+          html += `
+            <div class="tarjeta carrera-card">
+
+                <h3>
+                    Carrera #${c.numero} - ${c.nombre}
+                </h3>
+
+                <p>
+                    <strong>Fecha:</strong> ${c.fecha}
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Caballo</th>
+                            <th>Dividendo</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+        `;
+
+          c.caballos.forEach((caballo) => {
+            html += `
+                <tr>
+                    <td>${caballo.numero}</td>
+                    <td>${caballo.nombre}</td>
+                    <td>${caballo.dividendoActual || "S/E"}</td>
+                    <td>
+                        <button
+                            class="btn-tabla  btn-apostar"
+                            onclick="apostar(${c.id}, ${caballo.numero})">
+                            Apostar
+                        </button>
+                    </td>
+                </tr>
+            `;
+          });
+
+          html += `
+                    </tbody>
+                </table>
+
+            </div>
+        `;
+
+        });
+        
+        document.getElementById("contenedorCarreras").innerHTML = html;
+        actualizarBotonesApuesta();
+      }
+
+      function cargarApuestas(apuestas) {
+        let html = "";
+        console.log("Apuestas recibida: ", apuestas);
+
+        apuestas.forEach((a) => {
+          html += `
+            <tr>
+                <td>${a.fecha}</td>
+                <td>${a.numeroCarrera}</td>
+                <td>${a.carrera}</td>
+                <td>${a.numeroCaballo}</td>
+                <td>${a.caballo}</td>
+                <td>$${a.montoAPostado}</td>
+                <td>${a.tipoApuesta}</td>
+                <td>$${a.montoCobrado}</td>
+                <td>${a.dividendoFinal}</td>
+                <td>${a.estado}</td>
+            </tr>
+        `;
+        });
+
+        document.getElementById("tablaApuestas").innerHTML = html;
+      }
+
+      window.apostar = function (idCarrera, numeroCaballo) {
+        const tipoApuesta = document.getElementById("selectTipoApuesta").value;
+
+        sessionStorage.setItem(
+          "apuestaPendiente",
+          JSON.stringify({
+            idCarrera: idCarrera,
+            numeroCaballo: numeroCaballo,
+            tipoApuesta: tipoApuesta,
+          }),
+        );
+
+        window.location.href = "confirmarApuesta.html";
+      };
+
+      window.cerrarSesion = function () {
+        sessionStorage.removeItem("jugador");
+
+        window.location.href = "loginJugador.html";
+      };
+
+      function mostrarMensaje(mensaje) {
+        alert(mensaje);
+      }
+
+      window.onbeforeunload = function () {
+        CommandDispatcher.finishView(view);
+      };
+    </script>
+  </body>
+</html>

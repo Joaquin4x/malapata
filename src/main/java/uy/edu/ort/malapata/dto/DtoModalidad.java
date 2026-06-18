@@ -4,8 +4,11 @@ public class DtoModalidad {
 
 	private String nombre;
 
-	private String descripcion;
-
-	private float multiplicador;
+	public DtoModalidad(String nombre ){
+		this.nombre = nombre;
+	}
+	public String getNombre(){
+		return nombre;
+	}
 
 }
