@@ -22,7 +22,11 @@ public class Carrera {
 
 	private Participacion ganador;
 
+	private float totalPagado;
+
 	private ArrayList<Participacion> participaciones;
+
+	private ArrayList<ObservadorCarrera> observadores = new ArrayList<>();
 
 	private Apuesta apuesta;
 
@@ -82,10 +86,16 @@ public class Carrera {
 	}
 
 	public void asignarDividendo(int numeroCaballo, float dividendo) throws CarreraException {
+		if (!(estado instanceof EstadoCarreraAbierta || estado instanceof EstadoCarreraEstable)) {
+			throw new CarreraException("Solo se asignan dividendos a carreras abiertas o estables.");
+		}
+		if (!Float.isFinite(dividendo) || dividendo <= 0) {
+			throw new CarreraException("El dividendo debe ser mayor a cero.");
+		}
 		Participacion encontrada = null;
 
 		for (Participacion p : participaciones) {
-			if (p.getCaballo().getNumero() == numero) {
+			if (p.getCaballo().getNumero() == numeroCaballo) {
 				encontrada = p;
 				break;
 			}
@@ -97,7 +107,7 @@ public class Carrera {
 		actualizarEstadoDividendos();
 	}
 	public float getTotalPagado(){
-		return 0;
+		return totalPagado;
 	}
 
 	public void agregarParticipacion(Participacion participacion) {
@@ -143,9 +153,7 @@ public class Carrera {
 
 	public void pagarApuestasGanadoras() {
 		for(Apuesta a : ganador.getApuestas()){
-			float premio = a.getMonto() * ganador.getDividendo();
-
-			a.getJugador().acreditarSaldo(premio);
+			totalPagado += a.pagar();
 		}
 	}
 
@@ -156,5 +164,15 @@ public class Carrera {
 		}
 		return total;
 	}
-
+	
+	public void agregarObservador(ObservadorCarrera observador) {
+		if (!observadores.contains(observador)) {
+			observadores.add(observador);
+		}
+	}
+	public void notificarObservadores() {
+		for (ObservadorCarrera observador : observadores) {
+			observador.actualizar(this);
+		}
+	}
 }

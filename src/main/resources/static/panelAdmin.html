@@ -17,6 +17,23 @@
       <h2>Jornada</h2>
 
       <select id="selectJornada"></select>
+
+      <button class="btn-tabla" onclick="gestionarJornada()">Crear carrera</button>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Nueva Jornada</h2>
+
+      <form id="frmJornada">
+        <div class="campo">
+          <label for="fechaJornada">Fecha</label>
+          <input type="date" id="fechaJornada" required />
+        </div>
+
+        <button type="submit" class="btn-menu">Registrar Jornada</button>
+      </form>
+
+      <p id="resultadoJornada" role="status"></p>
     </div>
 
     <div class="tarjeta">
@@ -98,16 +115,23 @@
   </div>
   <script>
     async function salir() {
-      await fetch("/logout", {
+      await fetch("/admin/logout", {
         method: "POST",
       });
 
-      window.location.href = "login.html";
+      window.location.href = "Login.html";
     }
-    async function cargarJornadas() {
+    async function cargarJornadas(fechaElegida) {
       const respuesta = await fetch("/admin/jornadas");
 
+      if (respuesta.status === 401) {
+        window.location.href = "Login.html";
+        return;
+      }
+
       const jornadas = await respuesta.json();
+
+      jornadas.sort((a, b) => a.fecha.localeCompare(b.fecha));
 
       let html = "";
 
@@ -122,7 +146,14 @@
       document.getElementById("selectJornada").innerHTML = html;
 
       if (jornadas.length > 0) {
-        cargarDashboard(jornadas[0].fecha);
+        // Al volver de otra pantalla se mantiene la jornada elegida
+        const pedida =
+          fechaElegida ??
+          new URLSearchParams(window.location.search).get("fecha");
+        const jornada = jornadas.find((j) => j.fecha === pedida) ?? jornadas[0];
+
+        document.getElementById("selectJornada").value = jornada.fecha;
+        cargarDashboard(jornada.fecha);
       }
     }
 
@@ -210,6 +241,11 @@
       document.getElementById("tablaProximas").innerHTML = html;
     }
 
+    function gestionarJornada() {
+      const fecha = document.getElementById("selectJornada").value;
+      window.location.href = "gestionJornada.html?fecha=" + fecha;
+    }
+
     function gestionarCarrera(id) {
       window.location.href = "gestionCarrera.html?id=" + id;
     }
@@ -218,6 +254,31 @@
       .getElementById("selectJornada")
       .addEventListener("change", function () {
         cargarDashboard(this.value);
+      });
+
+    document
+      .getElementById("frmJornada")
+      .addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const fecha = document.getElementById("fechaJornada").value;
+        const resultado = document.getElementById("resultadoJornada");
+
+        const respuesta = await fetch("/admin/altaJornada", {
+          method: "POST",
+          body: new URLSearchParams({ fecha }),
+        });
+
+        // 299: el servidor manda el motivo del rechazo como texto
+        if (respuesta.status === 299) {
+          resultado.textContent = "❌ " + (await respuesta.text());
+        } else if (respuesta.ok) {
+          resultado.textContent = "✅ Jornada registrada correctamente";
+          this.reset();
+          cargarJornadas(fecha);
+        } else {
+          resultado.textContent = "❌ No se pudo registrar la jornada";
+        }
       });
 
     cargarJornadas();

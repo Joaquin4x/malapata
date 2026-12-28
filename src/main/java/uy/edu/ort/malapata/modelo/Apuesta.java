@@ -14,6 +14,9 @@ public class Apuesta {
 
     private Jugador jugador;
 
+    // Lo que se le pagó al jugador; 0 si no ganó o la carrera no terminó
+    private float premio;
+
     public Apuesta(float monto, Modalidad modalidad, Participacion participacion, Jugador jugador) {
         this.monto = monto;
         this.modalidad = modalidad;
@@ -31,6 +34,16 @@ public class Apuesta {
 
     public float calculaPago() {
         return modalidad.calculaPago(this);
+    }
+
+    public float pagar() {
+        premio = calculaPago();
+        jugador.acreditarSaldo(premio);
+        return premio;
+    }
+
+    public float getPremio() {
+        return premio;
     }
 
     public float getMonto() {

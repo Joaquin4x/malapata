@@ -15,6 +15,7 @@ public class DtoPanelJugador {
     private ArrayList<DtoCarreraApuesta> carreras;
     private ArrayList<DtoApuestaJugador> apuestas;
     private ArrayList<DtoModalidad> tipoApuesta;
+    private ArrayList<String> notificaciones;
 
     public DtoPanelJugador(
             String nombreCompleto,
@@ -23,7 +24,8 @@ public class DtoPanelJugador {
             double montoTotalGanado,
             ArrayList<DtoModalidad> tiposApuesta,
             ArrayList<DtoCarreraApuesta> carreras,
-            ArrayList<DtoApuestaJugador> apuestas) {
+            ArrayList<DtoApuestaJugador> apuestas,
+            ArrayList<String> notificaciones) {
 
         this.nombreCompleto = nombreCompleto;
         this.saldoActual = saldoActual;
@@ -32,6 +34,7 @@ public class DtoPanelJugador {
         this.tipoApuesta = tiposApuesta;
         this.carreras = carreras;
         this.apuestas = apuestas;
+        this.notificaciones = notificaciones;
     }
 
     public String getNombreCompleto() {
@@ -56,6 +59,10 @@ public class DtoPanelJugador {
 
     public ArrayList<DtoCarreraApuesta> getCarreras() {
         return carreras;
+    }
+
+    public ArrayList<String> getNotificaciones() {
+        return notificaciones;
     }
 
     public ArrayList<DtoApuestaJugador> getApuestas() {

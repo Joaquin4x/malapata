@@ -38,6 +38,12 @@
       </div>
 
       <div class="tarjeta">
+        <h2>🔔 Notificaciones</h2>
+
+        <div id="notificaciones"></div>
+      </div>
+
+      <div class="tarjeta">
         <h2>🏁 Carreras disponibles para apostar</h2>
 
         <p id="mensajeCarreras"></p>
@@ -80,7 +86,10 @@
 
       let jugador = null;
 
-      const view = CommandDispatcher.registerView("PanelJugador");
+      const view = CommandDispatcher.registerView("PanelJugador", {
+        // El servidor rechaza el panel cuando no hay sesión de jugador
+        onException: volverAlLogin,
+      });
 
       view.handler("mostrarDashboardJugador", mostrarPanelJugador);
 
@@ -100,9 +109,7 @@
       };
 
       function cargarPanelJugador() {
-        CommandDispatcher.submit("/jugador/dashboard", {
-          idJugador: jugador.id,
-        });
+        CommandDispatcher.submit("/jugador/dashboard");
       }
       document
         .getElementById("selectTipoApuesta")
@@ -141,6 +148,8 @@
         cargarCarreras(dto.carreras || []);
 
         cargarApuestas(dto.apuestas || []);
+
+        cargarNotificaciones(dto.notificaciones || []);
       }
 
       function cargarTiposApuesta(tipos) {
@@ -264,11 +273,30 @@
         window.location.href = "confirmarApuesta.html";
       };
 
-      window.cerrarSesion = function () {
-        sessionStorage.removeItem("jugador");
-
-        window.location.href = "loginJugador.html";
+      window.cerrarSesion = async function () {
+        await fetch("/jugador/logout", { method: "POST" });
+        volverAlLogin();
       };
+
+      function volverAlLogin() {
+        sessionStorage.removeItem("jugador");
+        window.location.href = "loginJugador.html";
+      }
+
+      function cargarNotificaciones(notificaciones) {
+        const lista = document.getElementById("notificaciones");
+        lista.replaceChildren();
+
+        const textos = notificaciones.length
+          ? [...notificaciones].reverse()
+          : ["No tenés notificaciones."];
+
+        textos.forEach((texto) => {
+          const p = document.createElement("p");
+          p.textContent = texto;
+          lista.append(p);
+        });
+      }
 
       function mostrarMensaje(mensaje) {
         alert(mensaje);

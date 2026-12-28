@@ -38,10 +38,24 @@
             <input type="text" id="nombreCarrera" required />
           </div>
 
+          <div id="caballos"></div>
+
+          <div class="campo">
+            <button type="button" class="btn-tabla" onclick="agregarCaballo()">
+              + Agregar caballo
+            </button>
+          </div>
+
           <button type="submit" class="btn-menu">Crear Carrera</button>
         </form>
 
-        <div id="resultado"></div>
+        <div id="resultado" role="status"></div>
+      </div>
+
+      <div class="tarjeta">
+        <button class="btn-menu" onclick="volverDashboard()">
+          ← Volver al Dashboard
+        </button>
       </div>
     </div>
 
@@ -55,6 +69,12 @@
       async function cargarCarreras() {
         try {
           const respuesta = await fetch("/admin/carreras?fecha=" + fecha);
+
+          if (respuesta.status === 401) {
+            window.location.href = "Login.html";
+            return;
+          }
+
           const carreras = await respuesta.json();
 
           let html = "";
@@ -96,16 +116,18 @@
 
           const nombreCarrera = document.getElementById("nombreCarrera").value;
 
-          const caballos = [document.getElementById("caballo1").value];
+          const caballos = [...document.querySelectorAll(".caballo")].map(
+            (input) => input.value,
+          );
 
           const params = new URLSearchParams();
 
-          params.append("fecha", fecha);
+          params.append("fechaJornada", fecha);
           params.append("nombreCarrera", nombreCarrera);
 
           caballos.forEach((c) => params.append("caballos", c));
 
-          const respuesta = await fetch("/admin/altaCarrera", {
+          const respuesta = await fetch("/admin/crearCarrera", {
             method: "POST",
             headers: {
               "Content-Type": "application/x-www-form-urlencoded",
@@ -113,11 +135,16 @@
             body: params,
           });
 
-          if (respuesta.ok) {
+          // 299: el servidor manda el motivo del rechazo como texto
+          if (respuesta.status === 299) {
+            document.getElementById("resultado").textContent =
+              "❌ " + (await respuesta.text());
+          } else if (respuesta.ok) {
             document.getElementById("resultado").innerHTML =
               "✅ Carrera creada correctamente";
 
             document.getElementById("frmCarrera").reset();
+            iniciarCaballos();
 
             cargarCarreras();
           } else {
@@ -126,6 +153,31 @@
           }
         });
 
+      function agregarCaballo() {
+        const contenedor = document.getElementById("caballos");
+        const numero = contenedor.children.length + 1;
+
+        contenedor.insertAdjacentHTML(
+          "beforeend",
+          `<div class="campo">
+            <label for="caballo${numero}">Caballo ${numero}</label>
+            <input type="text" id="caballo${numero}" class="caballo" required />
+          </div>`,
+        );
+      }
+
+      // Una carrera necesita al menos dos caballos
+      function iniciarCaballos() {
+        document.getElementById("caballos").innerHTML = "";
+        agregarCaballo();
+        agregarCaballo();
+      }
+
+      function volverDashboard() {
+        window.location.href = "panelAdmin.html?fecha=" + fecha;
+      }
+
+      iniciarCaballos();
       cargarCarreras();
       function gestionarCarrera(id) {
         window.location.href = "gestionCarrera.html?id=" + id;

@@ -12,7 +12,10 @@ public class DtoCarreraListado {
 		this.estado = carrera.getEstado().getNombre();
 		this.cantCaballos = carrera.getParticipaciones().size();
 		this.cantApuestas = carrera.getCantidadApuestas();
+		this.totalApostado = carrera.getTotalApostado();
+		this.totalPagado = carrera.getTotalPagado();
 		if(carrera.getGanador() != null) {
+			this.dividendoFinal = carrera.getGanador().getDividendo();
 			this.nombreGanador = carrera.getGanador().getCaballo().getNombre();
 		}
 	}

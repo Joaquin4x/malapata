@@ -54,7 +54,7 @@ public class PresentadorAdmin {
 
 	@PostMapping("/crearCarrera")
 	public Commands crearCarrera(@RequestParam LocalDate fechaJornada, @RequestParam String nombreCarrera,
-			@RequestParam ArrayList<String> caballos) throws JornadaException {
+			@RequestParam ArrayList<String> caballos) throws JornadaException, CarreraException {
 		fachada.crearCarrera(fechaJornada, nombreCarrera, caballos);
 		return Commands.create(carreraRegistrada());
 	}
@@ -68,6 +68,13 @@ public class PresentadorAdmin {
 	public Commands abrirCarrera(@RequestParam int idCarrera) throws CarreraException {
 		fachada.abrirCarrera(idCarrera);
 		return Commands.create(carreraAbierta());
+	}
+
+	@PostMapping("/asignarDividendo")
+	public Commands asignarDividendo(@RequestParam int idCarrera, @RequestParam int numeroCaballo,
+			@RequestParam float dividendo) throws CarreraException {
+		fachada.asignarDividendo(idCarrera, numeroCaballo, dividendo);
+		return Commands.create(new Command("mostrarMensaje", "Dividendo asignado exitosamente."));
 	}
 
 	@PostMapping("/cerrarCarrera")

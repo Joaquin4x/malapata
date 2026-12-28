@@ -44,6 +44,7 @@ public class SistemaUsuario {
 	}
 
 	public void agregar(Usuario usuario) {
+		usuarios.add(usuario);
 
 		if (usuario instanceof Jugador) {
 			jugadores.add((Jugador) usuario);
@@ -57,11 +58,6 @@ public class SistemaUsuario {
 	public Jugador loginJugador(String usuario, String password) throws UsuarioInvalidoException {
 		System.out.println("Cantidad jugadores: " + jugadores.size());
 		for (Jugador j : jugadores) {
-			System.out.println(
-					"Jugador: " +
-							j.getUsername() +
-							" - " +
-							j.getPass());
 			if (j.getUsername().equals(usuario) && j.getPass().equals(password)) {
 				return j;
 			}
@@ -77,7 +73,8 @@ public class SistemaUsuario {
 		Jugador jugador = buscarJugadorPorId(idJugador);
 
 		return new DtoPanelJugador(jugador.getNombreCompleto(), jugador.getSaldo(), jugador.getMontoTotalApostado(),
-				jugador.getMontoTotalGanado(), obtenerTiposApuestas(), obtenerCarrerasDisponibles(),obtenerMisApuestas(jugador));
+				jugador.getMontoTotalGanado(), obtenerTiposApuestas(), obtenerCarrerasDisponibles(),obtenerMisApuestas(jugador),
+				jugador.getNotificaciones());
 	}
 
 private ArrayList<DtoCarreraApuesta> obtenerCarrerasDisponibles() {
@@ -155,10 +152,7 @@ private ArrayList<DtoApuestaJugador> obtenerMisApuestas(Jugador jugador) {
                     ? String.valueOf(participacion.getDividendo())
                     : "S/E";
 
-            float montoCobrado =
-                    carreraEncontrada.getEstado().getNombre().equals("Finalizada")
-                    ? a.calcularCobro()
-                    : 0;
+            float montoCobrado = a.getPremio();
 
             res.add(
                 new DtoApuestaJugador(
@@ -183,7 +177,7 @@ private ArrayList<DtoApuestaJugador> obtenerMisApuestas(Jugador jugador) {
 
     return res;
 }
-	private Jugador buscarJugadorPorId(int idJugador)
+	public Jugador buscarJugadorPorId(int idJugador)
 			throws UsuarioInvalidoException {
 
 		for (Jugador j : jugadores) {

@@ -7,8 +7,10 @@ import java.util.Date;
 import uy.edu.ort.malapata.dto.DtoAdminDashboard;
 import uy.edu.ort.malapata.dto.DtoCarreraDetalle;
 import uy.edu.ort.malapata.dto.DtoCarreraListado;
+import uy.edu.ort.malapata.dto.DtoConfirmacionApuesta;
 import uy.edu.ort.malapata.dto.DtoJugadorDashboard;
 import uy.edu.ort.malapata.dto.DtoPanelJugador;
+import uy.edu.ort.malapata.excepciones.ApuestaException;
 import uy.edu.ort.malapata.excepciones.CarreraException;
 import uy.edu.ort.malapata.excepciones.JornadaException;
 import uy.edu.ort.malapata.excepciones.UsuarioInvalidoException;
@@ -41,7 +43,7 @@ public class Fachada {
 	}
 
 	public void crearCarrera(LocalDate fechaJornada, String nombreCarrera, ArrayList<String> nombreCaballos)
-			throws JornadaException {
+			throws JornadaException, CarreraException {
 		sistemaApuestas.crearCarrera(fechaJornada, nombreCarrera, nombreCaballos);
 	}
 
@@ -64,6 +66,10 @@ public class Fachada {
 
 	public void abrirCarrera(int idCarrera) throws CarreraException {
 		sistemaApuestas.abrirCarrera(idCarrera);
+	}
+
+	public void asignarDividendo(int idCarrera, int numeroCaballo, float dividendo) throws CarreraException {
+		sistemaApuestas.asignarDividendo(idCarrera, numeroCaballo, dividendo);
 	}
 
 	public DtoAdminDashboard obtenerDashboard(LocalDate fecha) throws JornadaException {
@@ -89,6 +95,24 @@ public class Fachada {
 
 	public DtoPanelJugador obtenerDashboardJugador(int idJugador) throws UsuarioInvalidoException {
 		return sistemaUsuario.obtenerDashboardJugador(idJugador);
+	}
+
+	// APUESTAS
+
+	public DtoConfirmacionApuesta prepararApuesta(int idJugador, int idCarrera, int numeroCaballo,
+			String modalidad, float monto) throws ApuestaException, UsuarioInvalidoException {
+		Jugador jugador = sistemaUsuario.buscarJugadorPorId(idJugador);
+		return sistemaApuestas.prepararApuesta(jugador, idCarrera, numeroCaballo, modalidad, monto);
+	}
+
+	// synchronized: dos confirmaciones simultáneas no pueden gastar el mismo saldo
+	public synchronized void confirmarApuesta(int idJugador, String password, int idCarrera, int numeroCaballo,
+			String modalidad, float monto) throws ApuestaException, UsuarioInvalidoException {
+		Jugador jugador = sistemaUsuario.buscarJugadorPorId(idJugador);
+		if (!jugador.passwordCorrecta(password)) {
+			throw new UsuarioInvalidoException("Contraseña incorrecta");
+		}
+		sistemaApuestas.registrarApuesta(jugador, idCarrera, numeroCaballo, modalidad, monto);
 	}
 
     public Jugador buscarUsuario(String string) throws UsuarioInvalidoException{

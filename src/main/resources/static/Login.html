@@ -65,6 +65,19 @@
                 body:datos
             });
 
+            const mensajeError = document.getElementById("mensajeError");
+            mensajeError.textContent = "";
+
+            // 299: el servidor manda el motivo del rechazo como texto
+            if (respuesta.status === 299) {
+                mensajeError.textContent = await respuesta.text();
+                return;
+            }
+            if (!respuesta.ok) {
+                mensajeError.textContent = "No se pudo ingresar. Intentá de nuevo.";
+                return;
+            }
+
             const resultado = await respuesta.json();
             window.location.href =
             resultado.commands[0].parametro;

@@ -89,8 +89,19 @@ let idCarrera = null;
 let carreraActual = null;
 const view =
     CommandDispatcher.registerView(
-        "GestionCarrera"
+        "GestionCarrera",
+        {
+            onError: function(status){
+
+                if(status === 401){
+                    window.location.href = "Login.html";
+                }
+            }
+        }
     );
+
+// Dividendos escritos y todavía no guardados: numeroCaballo -> valor
+const borradores = {};
 
 view.handler(
     "mostrarCarrera",
@@ -164,23 +175,43 @@ function mostrarCarrera(dto){
         dto.totalApostado;
 
     cargarParticipaciones(
-        dto.participaciones
+        dto.participaciones,
+        dto.estado === "Abierta" || dto.estado === "Estable"
     );
 
     mostrarAcciones(dto);
 }
 
-function cargarParticipaciones(participaciones){
+function cargarParticipaciones(participaciones, editable){
 
     let html = "";
 
     participaciones.forEach(p => {
 
+        const actual = p.dividendo > 0 ? p.dividendo : "";
+
+        const dividendo = editable
+            ? `<input
+                    type="number"
+                    class="input"
+                    id="dividendo${p.numeroCaballo}"
+                    aria-label="Dividendo de ${p.nombreCaballo}"
+                    min="0.01"
+                    step="0.01"
+                    value="${borradores[p.numeroCaballo] ?? actual}"
+                    oninput="guardarBorrador(${p.numeroCaballo}, this.value)">
+               <button
+                    class="btn-tabla"
+                    onclick="asignarDividendo(${p.numeroCaballo})">
+                    Guardar
+               </button>`
+            : actual || "S/E";
+
         html += `
             <tr>
                 <td>${p.numeroCaballo}</td>
                 <td>${p.nombreCaballo}</td>
-                <td>${p.dividendo}</td>
+                <td>${dividendo}</td>
                 <td>${p.totalApostado}</td>
                 <td>${p.cantidadApuestas}</td>
             </tr>
@@ -281,6 +312,35 @@ window.abrirCarrera = function(){
         "/admin/abrirCarrera",
         {
             idCarrera: idCarrera
+        }
+    );
+};
+
+window.guardarBorrador = function(numeroCaballo, valor){
+
+    borradores[numeroCaballo] = valor;
+};
+
+window.asignarDividendo = function(numeroCaballo){
+
+    const dividendo =
+        document.getElementById(
+            "dividendo" + numeroCaballo
+        ).value;
+
+    if(!(Number(dividendo) > 0)){
+        alert("El dividendo debe ser mayor a cero.");
+        return;
+    }
+
+    delete borradores[numeroCaballo];
+
+    CommandDispatcher.submit(
+        "/admin/asignarDividendo",
+        {
+            idCarrera: idCarrera,
+            numeroCaballo: numeroCaballo,
+            dividendo: dividendo
         }
     );
 };

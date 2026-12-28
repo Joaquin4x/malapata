@@ -7,6 +7,8 @@ import java.util.Date;
 import uy.edu.ort.malapata.dto.DtoAdminDashboard;
 import uy.edu.ort.malapata.dto.DtoCarreraDetalle;
 import uy.edu.ort.malapata.dto.DtoCarreraListado;
+import uy.edu.ort.malapata.dto.DtoConfirmacionApuesta;
+import uy.edu.ort.malapata.excepciones.ApuestaException;
 import uy.edu.ort.malapata.excepciones.CarreraException;
 import uy.edu.ort.malapata.excepciones.JornadaException;
 
@@ -28,19 +30,54 @@ public class SistemaApuestas {
 	}
 
 	public void crearCarrera(LocalDate fechaJornada, String nombre, ArrayList<String> caballos)
-			throws JornadaException {
+			throws JornadaException, CarreraException {
 		Jornada jornada = buscarJornada(fechaJornada);
 		if (jornada == null) {
 			throw new JornadaException("No existe una jornada para la fecha indicada.");
 		}
-		Carrera carrera = new Carrera(nombre);
+		validarCarrera(nombre, caballos);
+		Carrera carrera = new Carrera(nombre.trim());
 		for (String nombreCaballo : caballos) {
 
-			Caballo caballo = new Caballo(nombreCaballo);
+			Caballo caballo = new Caballo(nombreCaballo.trim());
 			Participacion participacion = new Participacion(caballo);
 			carrera.agregarParticipacion(participacion);
 		}
 		jornada.agregarCarrera(carrera);
+	}
+
+	private void validarCarrera(String nombre, ArrayList<String> caballos) throws CarreraException {
+		validarNombre(nombre);
+		if (caballos.size() < 2) {
+			throw new CarreraException("La carrera debe tener al menos dos caballos.");
+		}
+		ArrayList<String> vistos = new ArrayList<>();
+		for (String caballo : caballos) {
+			validarNombre(caballo);
+			String clave = caballo.trim().toLowerCase();
+			if (vistos.contains(clave)) {
+				throw new CarreraException("El caballo " + caballo.trim() + " está repetido.");
+			}
+			vistos.add(clave);
+		}
+	}
+
+	// Las pantallas muestran estos nombres como HTML, por eso no se aceptan símbolos como < o >
+	private void validarNombre(String nombre) throws CarreraException {
+		if (nombre.isBlank()) {
+			throw new CarreraException("Los nombres no pueden estar vacíos.");
+		}
+		if (!nombre.matches("[\\p{L}\\p{N} .'-]+")) {
+			throw new CarreraException("Los nombres solo pueden tener letras, números, espacios, puntos, guiones y apóstrofos.");
+		}
+	}
+
+	public void asignarDividendo(int idCarrera, int numeroCaballo, float dividendo) throws CarreraException {
+		Carrera carrera = buscarCarrera(idCarrera);
+		if (carrera == null) {
+			throw new CarreraException("No existe la carrera.");
+		}
+		carrera.asignarDividendo(numeroCaballo, dividendo);
 	}
 
 	public Jornada buscarJornada(LocalDate fechaJornada) {
@@ -120,6 +157,7 @@ public class SistemaApuestas {
     );
 
     carrera.pagarApuestasGanadoras();
+    carrera.notificarObservadores();
 	}
 	private Carrera buscarCarrera(int idCarrera) {
 		for (Jornada jornada : jornadas) {
@@ -130,6 +168,65 @@ public class SistemaApuestas {
 			}
 		}
 		return null;
+	}
+
+	// Calcula los datos de la apuesta sin registrarla
+	public DtoConfirmacionApuesta prepararApuesta(Jugador jugador, int idCarrera, int numeroCaballo,
+			String modalidad, float monto) throws ApuestaException {
+		Carrera carrera = buscarCarreraParaApostar(idCarrera);
+		Apuesta apuesta = crearApuesta(jugador, carrera, numeroCaballo, modalidad, monto);
+		return new DtoConfirmacionApuesta(carrera, apuesta);
+	}
+
+	public void registrarApuesta(Jugador jugador, int idCarrera, int numeroCaballo, String modalidad,
+			float monto) throws ApuestaException {
+		if (monto <= 0) {
+			throw new ApuestaException("El monto debe ser mayor a cero.");
+		}
+		Carrera carrera = buscarCarreraParaApostar(idCarrera);
+		Apuesta apuesta = crearApuesta(jugador, carrera, numeroCaballo, modalidad, monto);
+		jugador.debitarSaldo(apuesta.calcularCobro());
+		apuesta.getParticipacion().agregarApuesta(apuesta);
+		jugador.agregarApuesta(apuesta);
+		carrera.agregarObservador(jugador);
+	}
+
+	private Apuesta crearApuesta(Jugador jugador, Carrera carrera, int numeroCaballo, String modalidad,
+			float monto) throws ApuestaException {
+		if (!Float.isFinite(monto) || monto < 0) {
+			throw new ApuestaException("El monto no es válido.");
+		}
+		Participacion participacion = buscarParticipacion(carrera, numeroCaballo);
+		if (participacion == null) {
+			throw new ApuestaException("No existe el caballo.");
+		}
+		return new Apuesta(monto, crearModalidad(modalidad), participacion, jugador);
+	}
+
+	// Solo se apuesta a carreras de hoy en estado Estable, las mismas que muestra el panel
+	private Carrera buscarCarreraParaApostar(int idCarrera) throws ApuestaException {
+		Jornada hoy = buscarJornada(LocalDate.now());
+		if (hoy != null) {
+			for (Carrera carrera : hoy.getCarreras()) {
+				if (carrera.getId() == idCarrera && carrera.getEstado() instanceof EstadoCarreraEstable) {
+					return carrera;
+				}
+			}
+		}
+		throw new ApuestaException("La carrera no está disponible para apostar.");
+	}
+
+	private Modalidad crearModalidad(String nombre) throws ApuestaException {
+		switch (nombre) {
+			case "Simple":
+				return new ModalidadSimple();
+			case "Triple":
+				return new ModalidadTriple();
+			case "Super":
+				return new ModalidadSuper();
+			default:
+				throw new ApuestaException("No existe el tipo de apuesta.");
+		}
 	}
 
 	public DtoAdminDashboard obtenerDashboard(LocalDate fecha) throws JornadaException {

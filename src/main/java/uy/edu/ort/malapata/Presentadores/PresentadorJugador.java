@@ -33,7 +33,6 @@ public class PresentadorJugador {
 	@PostMapping("/login")
 	public Commands login(HttpSession session, @RequestParam String usuario, @RequestParam String password)
 			throws UsuarioInvalidoException {
-				System.out.println("Login jugador: " + usuario + " / " + password);
 		DtoJugadorDashboard jugador = fachada.loginJugador(usuario, password);
 		session.setAttribute("usuario", jugador);
 		return Commands.create(new Command("loginJugadorOk",jugador));
@@ -41,9 +40,14 @@ public class PresentadorJugador {
 	}
 
 	@PostMapping("/dashboard")
-	public Commands dashboard(@RequestParam int idJugador) throws UsuarioInvalidoException {
-		DtoPanelJugador dto = fachada.obtenerDashboardJugador(idJugador);
+	public Commands dashboard(HttpSession session) throws UsuarioInvalidoException {
+		DtoPanelJugador dto = fachada.obtenerDashboardJugador(SesionJugador.idLogueado(session));
 		return Commands.create(new Command("mostrarDashboardJugador",dto));
+	}
+
+	@PostMapping("/logout")
+	public void logout(HttpSession session) {
+		session.invalidate();
 	}
 
 	public List<DtoCarreraApuesta> obtenerCarrerasDisponibles() {

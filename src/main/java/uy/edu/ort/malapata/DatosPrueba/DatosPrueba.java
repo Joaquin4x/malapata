@@ -28,6 +28,11 @@ public class DatosPrueba {
             fachada.agregar(new Jugador("jugador2", "pass2", "Jugador Dos"));
             fachada.agregar(new Jugador("jugador3", "pass3", "Jugador Tres"));
 
+            // Saldo inicial para poder apostar
+            fachada.buscarUsuario("jugador1").acreditarSaldo(10000);
+            fachada.buscarUsuario("jugador2").acreditarSaldo(10000);
+            fachada.buscarUsuario("jugador3").acreditarSaldo(10000);
+
             fachada.altaJornada(LocalDate.now().minusDays(7));
             fachada.altaJornada(LocalDate.now().minusDays(1));
             fachada.altaJornada(LocalDate.now());
@@ -228,5 +233,8 @@ public class DatosPrueba {
         jugador1.agregarApuesta(apuesta2);
 
         jugador2.agregarApuesta(apuesta3);
+
+        carrera1.agregarObservador(jugador1);
+        carrera2.agregarObservador(jugador2);
     }
 }

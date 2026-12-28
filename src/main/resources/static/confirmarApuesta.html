@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Malapata - Confirmar Apuesta</title>
+    <link rel="stylesheet" href="malapata.css" />
+  </head>
+
+  <body>
+    <div class="contenedor">
+      <h1 class="titulo-panel">🏇 Confirmar Apuesta</h1>
+
+      <div class="tarjeta">
+        <h2 id="tituloCarrera">Cargando apuesta...</h2>
+
+        <p><strong>Caballo:</strong> <span id="caballo"></span></p>
+        <p><strong>Tipo de apuesta:</strong> <span id="tipoApuesta"></span></p>
+        <p><strong>Dividendo actual:</strong> <span id="dividendo"></span></p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="dashboard-grid">
+          <div class="dashboard-item">
+            <h3>Saldo actual</h3>
+            <span id="saldoActual">$0</span>
+          </div>
+
+          <div class="dashboard-item">
+            <h3>Total a pagar</h3>
+            <span id="montoPagar">$0</span>
+          </div>
+
+          <div class="dashboard-item">
+            <h3>Posible premio</h3>
+            <span id="posiblePremio">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <form id="frmApuesta">
+          <div class="campo">
+            <label for="monto">Monto a apostar</label>
+            <input type="number" id="monto" min="1" step="1" required />
+          </div>
+
+          <div class="campo">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" autocomplete="current-password" required />
+          </div>
+
+          <p id="mensajeError" role="alert"></p>
+
+          <button type="submit" id="btnConfirmar" class="btn-menu">
+            Confirmar Apuesta
+          </button>
+          <button type="button" id="btnCancelar" class="btn-menu">
+            Cancelar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      import CommandDispatcher from "/CommandDispatcher.js";
+
+      const porId = (id) => document.getElementById(id);
+      const pendiente = JSON.parse(sessionStorage.getItem("apuestaPendiente"));
+
+      const view = CommandDispatcher.registerView("ConfirmarApuesta", {
+        onException: mostrarError,
+        onError: () => mostrarError("No se pudo completar la operación."),
+      });
+
+      view.handler("mostrarApuesta", mostrarApuesta);
+      view.handler("apuestaConfirmada", apuestaConfirmada);
+
+      if (!pendiente) {
+        volverAlPanel();
+      } else {
+        CommandDispatcher.startView(view);
+        preparar();
+      }
+
+      function montoActual() {
+        return Number(porId("monto").value) || 0;
+      }
+
+      function preparar() {
+        CommandDispatcher.submit("/apuesta/preparar", {
+          ...pendiente,
+          monto: montoActual(),
+        });
+      }
+
+      function mostrarApuesta(dto) {
+        // Ignora respuestas de un monto que ya cambió
+        if (dto.montoApostado !== montoActual()) return;
+
+        porId("tituloCarrera").textContent =
+          `Carrera #${dto.numeroCarrera} - ${dto.nombreCarrera}`;
+        porId("caballo").textContent =
+          `${dto.numeroCaballo} - ${dto.nombreCaballo}`;
+        porId("tipoApuesta").textContent = dto.tipoApuesta;
+        porId("dividendo").textContent = dto.dividendoActual;
+        porId("saldoActual").textContent = "$" + dto.saldoActual;
+        porId("montoPagar").textContent = "$" + dto.montoPagar;
+        porId("posiblePremio").textContent = "$" + dto.montoPosibleGanancia;
+      }
+
+      function mostrarError(mensaje) {
+        porId("mensajeError").textContent = mensaje;
+      }
+
+      function apuestaConfirmada(mensaje) {
+        alert(mensaje);
+        volverAlPanel();
+      }
+
+      function volverAlPanel() {
+        sessionStorage.removeItem("apuestaPendiente");
+        window.location.href = "panelJugador.html";
+      }
+
+      porId("monto").addEventListener("input", () => {
+        mostrarError("");
+        preparar();
+      });
+
+      porId("frmApuesta").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        mostrarError("");
+
+        // Evita registrar la apuesta dos veces con un doble clic
+        porId("btnConfirmar").disabled = true;
+        await CommandDispatcher.submit("/apuesta/confirmar", {
+          ...pendiente,
+          monto: montoActual(),
+          password: porId("password").value,
+        });
+        porId("btnConfirmar").disabled = false;
+      });
+
+      porId("btnCancelar").addEventListener("click", volverAlPanel);
+    </script>
+  </body>
+</html>
